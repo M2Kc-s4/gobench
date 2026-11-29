@@ -11,13 +11,12 @@ import (
 	"time"
 )
 
-const requestTimeout = 5 * time.Second
-
 type Options struct {
 	URL         string
 	Method      string
 	Connections int
 	Duration    time.Duration
+	Timeout     time.Duration
 }
 
 type Sample struct {
@@ -44,7 +43,7 @@ func Run(ctx context.Context, opts Options) *Result {
 		MaxConnsPerHost:     opts.Connections,
 	}
 	defer transport.CloseIdleConnections()
-	client := &http.Client{Transport: transport, Timeout: requestTimeout}
+	client := &http.Client{Transport: transport, Timeout: opts.Timeout}
 
 	ctx, cancel := context.WithTimeout(ctx, opts.Duration)
 	defer cancel()

@@ -1,6 +1,6 @@
 # gobench
 
-[![CI](https://github.com/OWNER/gobench/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/gobench/actions/workflows/ci.yml)
+[![CI](https://github.com/M2Kc-s4/gobench/actions/workflows/ci.yml/badge.svg)](https://github.com/M2Kc-s4/gobench/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/OWNER/gobench/graph/badge.svg)](https://codecov.io/gh/OWNER/gobench)
 
 Утилита нагрузочного тестирования HTTP API на Go.

@@ -17,7 +17,7 @@ jobs:
           version: latest
       - run: go test -race -coverprofile=coverage.out ./...
       - run: go tool cover -func=coverage.out | tail -n 1
-      - run: go build -o ./bin ./cmd
+      - run: go build -o ./bin/gobench ./cmd
 
       - name: Load test (quality gate)
         run: |

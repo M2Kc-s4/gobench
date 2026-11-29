@@ -29,7 +29,7 @@ func Parse(args []string, output io.Writer) (*Config, error) {
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			fs.SetOutput(output)
-			fmt.Fprintln(output, "Usage: gobench [options] <url>")
+			_, _ = fmt.Fprintln(output, "Usage: gobench [options] <url>")
 			fs.PrintDefaults()
 		}
 		return nil, err

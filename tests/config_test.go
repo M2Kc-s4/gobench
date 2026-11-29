@@ -45,6 +45,7 @@ func TestParse_Invalid(t *testing.T) {
 		{"negative duration", []string{"-d", "-5s", u}},
 		{"unknown method", []string{"-m", "FOO", u}},
 		{"unknown flag", []string{"--nope", u}},
+		{"error limit over 100", []string{"--max-errors", "150", u}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
-	"time"
 
 	source "github.com/M2Kc-s4/gobench/src"
 )
@@ -32,13 +31,34 @@ func run(args []string) int {
 	fmt.Printf("Running %s test @ %s\n", cfg.Duration, cfg.URL)
 	fmt.Printf("  %d connections, method %s\n", cfg.Connections, cfg.Method)
 
-	res := source.Run(ctx, source.Options{
+	opts := source.Options{
 		URL:         cfg.URL,
 		Method:      cfg.Method,
 		Connections: cfg.Connections,
 		Duration:    cfg.Duration,
-		Timeout:     time.Second + 5,
-	})
+	}
+	res := source.Run(ctx, opts)
 	res.Summary().Fprint(os.Stdout)
+
+	if cfg.HTMLPath != "" {
+		if err := writeReport(cfg.HTMLPath, res, opts); err != nil {
+			fmt.Fprintf(os.Stderr, "gobench: report: %v\n", err)
+			return 2
+		}
+		fmt.Printf("HTML report: %s\n", cfg.HTMLPath)
+	}
 	return 0
+}
+
+func writeReport(path string, res *source.Result, opts source.Options) (err error) {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+	}()
+	return res.WriteHTML(f, opts)
 }

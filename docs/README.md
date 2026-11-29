@@ -66,7 +66,7 @@ Requests/sec: 5231.00
 Transfer/sec: 122.80KB
 ```
 
-![HTML-отчёт](docs/report.png)
+![HTML-отчёт](/docs/report.png)
 
 ## Коды выхода
 | Код | Значение |

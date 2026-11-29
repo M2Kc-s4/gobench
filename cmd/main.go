@@ -1,10 +1,13 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
+	"time"
 
 	source "github.com/M2Kc-s4/gobench/src"
 )
@@ -22,7 +25,20 @@ func run(args []string) int {
 		fmt.Fprintf(os.Stderr, "gobench: %v\nRun 'gobench -h' for usage.\n", err)
 		return 2
 	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+
 	fmt.Printf("Running %s test @ %s\n", cfg.Duration, cfg.URL)
 	fmt.Printf("  %d connections, method %s\n", cfg.Connections, cfg.Method)
+
+	res := source.Run(ctx, source.Options{
+		URL:         cfg.URL,
+		Method:      cfg.Method,
+		Connections: cfg.Connections,
+		Duration:    cfg.Duration,
+		Timeout:     time.Second + 5,
+	})
+	res.Summary().Fprint(os.Stdout)
 	return 0
 }

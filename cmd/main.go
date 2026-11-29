@@ -38,7 +38,8 @@ func run(args []string) int {
 		Duration:    cfg.Duration,
 	}
 	res := source.Run(ctx, opts)
-	res.Summary().Fprint(os.Stdout)
+	sum := res.Summary()
+	sum.Fprint(os.Stdout)
 
 	if cfg.HTMLPath != "" {
 		if err := writeReport(cfg.HTMLPath, res, opts); err != nil {
@@ -46,6 +47,18 @@ func run(args []string) int {
 			return 2
 		}
 		fmt.Printf("HTML report: %s\n", cfg.HTMLPath)
+	}
+
+	th := source.Thresholds{MaxP95: cfg.MaxP95, MaxErrorRate: cfg.MaxErrorRate}
+	if th.Enabled() {
+		if fails := th.Check(sum); len(fails) > 0 {
+			fmt.Println("Thresholds: FAILED")
+			for _, f := range fails {
+				fmt.Printf("  - %s\n", f)
+			}
+			return 1
+		}
+		fmt.Println("Thresholds: OK")
 	}
 	return 0
 }

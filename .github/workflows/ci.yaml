@@ -18,3 +18,17 @@ jobs:
       - run: go test -race -coverprofile=coverage.out ./...
       - run: go tool cover -func=coverage.out | tail -n 1
       - run: go build -o ./bin ./cmd
+
+      - name: Load test (quality gate)
+        run: |
+          go build -o bin/gobench ./cmd
+          go build -o bin/server ./test_api.go
+          ./bin/server &
+          for i in $(seq 1 20); do curl -sf http://localhost:8080/ping && break; sleep 0.5; done
+          ./bin/gobench -c 20 -d 10s -html report.html --max-p95 100ms --max-errors 1 http://localhost:8080/ping
+      - name: Upload load test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-test-report
+          path: report.html

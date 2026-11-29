@@ -11,11 +11,13 @@ import (
 )
 
 type Config struct {
-	URL         string
-	Method      string
-	Connections int
-	Duration    time.Duration
-	HTMLPath    string
+	URL          string
+	Method       string
+	Connections  int
+	Duration     time.Duration
+	HTMLPath     string
+	MaxP95       time.Duration
+	MaxErrorRate float64
 }
 
 func Parse(args []string, output io.Writer) (*Config, error) {
@@ -23,6 +25,8 @@ func Parse(args []string, output io.Writer) (*Config, error) {
 
 	fs := flag.NewFlagSet("gobench", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
+	fs.DurationVar(&cfg.MaxP95, "max-p95", 0, "fail (exit code 1) if p95 latency is above this value, e.g. 200ms")
+	fs.Float64Var(&cfg.MaxErrorRate, "max-errors", -1, "fail (exit code 1) if share of failed requests (%) is above this value")
 	fs.StringVar(&cfg.HTMLPath, "html", "", "write HTML report with charts to this file")
 	fs.IntVar(&cfg.Connections, "c", 10, "number of connections (virtual users)")
 	fs.DurationVar(&cfg.Duration, "d", 10*time.Second, "test duration, e.g. 30s or 2m")
@@ -54,16 +58,28 @@ func (c *Config) Validate() error {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return fmt.Errorf("invalid URL %q: expected http:// or https:// and a host", c.URL)
 	}
+
 	switch c.Method {
 	case "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD":
+
 	default:
 		return fmt.Errorf("unsupported method %q", c.Method)
 	}
+
 	if c.Connections < 1 {
 		return errors.New("connections (-c) must be at least 1")
 	}
+
 	if c.Duration <= 0 {
 		return errors.New("duration (-d) must be positive")
+	}
+
+	if c.MaxP95 < 0 {
+		return errors.New("max-p95 must not be negative")
+	}
+
+	if c.MaxErrorRate > 100 {
+		return errors.New("max-errors must be between 0 and 100")
 	}
 	return nil
 }

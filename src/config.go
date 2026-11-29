@@ -15,6 +15,7 @@ type Config struct {
 	Method      string
 	Connections int
 	Duration    time.Duration
+	HTMLPath    string
 }
 
 func Parse(args []string, output io.Writer) (*Config, error) {
@@ -22,6 +23,7 @@ func Parse(args []string, output io.Writer) (*Config, error) {
 
 	fs := flag.NewFlagSet("gobench", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
+	fs.StringVar(&cfg.HTMLPath, "html", "", "write HTML report with charts to this file")
 	fs.IntVar(&cfg.Connections, "c", 10, "number of connections (virtual users)")
 	fs.DurationVar(&cfg.Duration, "d", 10*time.Second, "test duration, e.g. 30s or 2m")
 	fs.StringVar(&cfg.Method, "m", "GET", "HTTP method")

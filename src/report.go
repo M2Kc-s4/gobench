@@ -168,6 +168,7 @@ func (r *Result) WriteHTML(w io.Writer, opts Options) error {
 	data := pageData{
 		Title: fmt.Sprintf("%s %s, %d connections, %s", opts.Method, opts.URL, opts.Connections, opts.Duration),
 		Rows: []row{
+			{"Generated", time.Now().Format("2006-01-02 15:04:05")},
 			{"Total requests", fmt.Sprint(s.Total)},
 			{"Failed (non-2xx or errors)", fmt.Sprint(s.Failed)},
 			{"Requests/sec", fmt.Sprintf("%.2f", s.RPS)},

@@ -63,7 +63,6 @@ func TestRun_AgainstTestServer(t *testing.T) {
 	if s.Total == 0 {
 		t.Fatal("no requests were made")
 	}
-	// Requests interrupted at the end are not counted, at most one per connection.
 	if diff := hits.Load() - int64(s.Total); diff < 0 || diff > 2 {
 		t.Errorf("server saw %d requests, summary has %d", hits.Load(), s.Total)
 	}

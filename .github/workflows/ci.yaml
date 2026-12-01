@@ -15,7 +15,7 @@ jobs:
       - uses: golangci/golangci-lint-action@v8
         with:
           version: latest
-      - run: go test -race -coverprofile=coverage.out ./...
+      - run: go test -race -coverprofile=coverage.out -coverpkg=./src/... ./...
       - run: go tool cover -func=coverage.out | tail -n 1
       - run: go build -o ./bin/gobench ./cmd
 
